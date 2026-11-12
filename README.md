@@ -3,15 +3,17 @@
 <div align="center">
 
 ![Python](https://img.shields.io/badge/Python-3.8%2B-blue?logo=python&logoColor=white)
-![OpenCV](https://img.shields.io/badge/OpenCV-4.x-green?logo=opencv&logoColor=white)
+![PyTorch](https://img.shields.io/badge/PyTorch-2.x-EE4C2C?logo=pytorch&logoColor=white)
+![OpenCV](https://img.shields.io/badge/OpenCV-4.x%2F5.x-green?logo=opencv&logoColor=white)
 ![MediaPipe](https://img.shields.io/badge/MediaPipe-Google-orange?logo=google&logoColor=white)
+![Streamlit](https://img.shields.io/badge/Streamlit-1.62-red?logo=streamlit&logoColor=white)
 ![YOLOv8](https://img.shields.io/badge/YOLOv8-Ultralytics-yellow?logo=yolo&logoColor=white)
 ![License](https://img.shields.io/badge/License-MIT-purple)
 ![Maintained](https://img.shields.io/badge/Status-Active-brightgreen)
 
 <br/>
 
-**A comprehensive, production-oriented monorepo showcasing 12 real-world Computer Vision, Deep Learning, and OpenCV applications.**  
+**A comprehensive, production-oriented monorepo showcasing 13 real-world Computer Vision, Deep Learning, and OpenCV applications.**  
 Developed by **[Raşit Tekin](https://github.com/Rasittekin18)**.
 
 [Proje Listesi](#-projeler-ve-modüller) • [Kurulum & Çalıştırma](#-kurulum-ve-genel-kullanım) • [Teknolojiler](#-kullanılan-teknolojiler) • [İletişim](#-yazar)
@@ -22,9 +24,9 @@ Developed by **[Raşit Tekin](https://github.com/Rasittekin18)**.
 
 ## 📌 Genel Bakış (Overview)
 
-Bu repo; sürücü güvenliğinden akıllı otopark sistemlerine, MediaPipe tabanlı biyometrik ve iskelet takibinden YOLOv8 nesne tespitine kadar **12 farklı bilgisayarlı görü ve görüntü işleme projesini** tek bir düzenli çatı altında bir araya getirir.
+Bu repo; sürücü güvenliğinden akıllı otopark sistemlerine, MediaPipe tabanlı biyometrik ve iskelet takibinden YOLOv8 nesne tespitine ve **PyTorch Autoencoder tabanlı ergonomi asistanına** kadar **13 farklı bilgisayarlı görü ve derin öğrenme projesini** tek bir düzenli çatı altında bir araya getirir.
 
-Her proje kendi alt dizininde bağımsız çalışabilir halde korunmuştur; kendi kaynak kodlarını, veri setlerini/örneklerini ve özel dokümantasyonunu içerir.
+Her proje kendi alt dizininde bağımsız çalışabilir halde korunmuştur; kendi kaynak kodlarını, modellerini, veri setlerini ve özel dokümantasyonunu içerir.
 
 ---
 
@@ -44,6 +46,7 @@ Her proje kendi alt dizininde bağımsız çalışabilir halde korunmuştur; ken
 | 10 | **Bottle Detector** | Konveyör veya masa üstündeki şişeleri tespit eden ve boyut/konum analizleri yapan YOLOv8 nesne tanıma modeli. | YOLOv8 (Ultralytics), OpenCV | [`/BottleDetector`](./BottleDetector) |
 | 11 | **7 - Image Processing with OpenCV** | Filtreleme, morfolojik işlemler, kenar bulma ve renk uzayları üzerine kapsamlı modüler eğitim serisi. | OpenCV, NumPy, Matplotlib | [`/7-Image_Processing_with_OpenCV`](./7-Image_Processing_with_OpenCV) |
 | 12 | **OpenCV Image Processing** | Geometrik dönüşümler, eşikleme ve özellik çıkarımı üzerine pratik kod kütüphanesi. | OpenCV, Python | [`/OpenCV_Image_Processing`](./OpenCV_Image_Processing) |
+| 13 | **DeskPosture & Focus Guardian** | Kameraya olan mesafeden bağımsız; MediaPipe iskelet takibi, PostureMLP (%100 doğruluk) ve Autoencoder anomali tespitiyle çalışan, masaüstü yüzen durum rozeti ve Streamlit analitik paneli destekli akıllı ergonomi asistanı. | PyTorch, MediaPipe Pose, OpenCV, Streamlit, Tkinter | [`/DeskPosture-Guardian`](./DeskPosture-Guardian) |
 
 ---
 
@@ -70,7 +73,7 @@ source venv/bin/activate
 
 ### 3. Genel Bağımlılıkları Yükleyin
 ```bash
-pip install opencv-python mediapipe ultralytics numpy matplotlib scipy
+pip install opencv-python mediapipe ultralytics torch torchvision streamlit numpy matplotlib scipy pystray plyer
 ```
 
 ### 4. İstediğiniz Projeyi Çalıştırın
@@ -85,9 +88,9 @@ python driver-drowsiness-detection.py
 cd ../ai-personal-workout-trainer
 python main.py
 
-# Örnek 3: Otopark Doluluk Tespiti
-cd ../parking-space-detection
-python main.py
+# Örnek 3: DeskPosture Guardian (Canlı Ergonomi & Duruş Takibi)
+cd ../DeskPosture-Guardian
+python main.py --live
 ```
 *(Detaylı proje-özel ayarlar için her alt klasördeki kendi `README.md` dosyasına başvurabilirsiniz).*
 
@@ -98,8 +101,9 @@ python main.py
 - **Programlama Dili:** Python 3.8+
 - **Görüntü İşleme & Çizim:** OpenCV (cv2)
 - **Biyometrik / İskelet Takibi:** Google MediaPipe (Hands, Pose, Face Mesh)
-- **Derin Öğrenme / Nesne Tespiti:** Ultralytics YOLOv8, PyTorch
-- **Sayısal Hesaplama & Matematik:** NumPy, SciPy
+- **Derin Öğrenme:** PyTorch (MLP, Autoencoder Anomaly Detection), Ultralytics YOLOv8
+- **Web & Arayüz:** Streamlit, Tkinter (Always-on-top Floating Widget), Pystray
+- **Sayısal Hesaplama & Matematik:** NumPy, SciPy, Pandas, Matplotlib
 
 ---
 

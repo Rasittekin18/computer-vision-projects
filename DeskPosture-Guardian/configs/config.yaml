@@ -1,0 +1,49 @@
+camera:
+  device_index: 0
+  frame_width: 640
+  frame_height: 480
+  check_interval_seconds: 0.5  # Düşük CPU için her 0.5 saniyede 1 kontrol
+
+model:
+  architecture: "posture_mlp_autoencoder"
+  num_classes: 3
+  class_names:
+    - "good_posture"
+    - "slouching"
+    - "leaning"
+  mlp_weights_path: "models/posture_mlp.pth"
+  autoencoder_path: "models/posture_autoencoder.pth"
+  pose_landmarker_path: "models/pose_landmarker_lite.task"
+  calibration_path: "configs/calibration.json"
+
+ergonomics:
+  # Mesafe-bağımsız açı ve oran eşikleri (Doğal çalışma alanı toleransları)
+  shoulder_tilt_threshold_deg: 12.5  # Omuz eğimi 12.5 dereceden büyükse ve baş kaymışsa yana eğik
+  default_baseline_drop_ratio: 0.44  # Normal dik oturuşta boyun/omuz oranı
+  slouch_tolerance_ratio: 0.72       # Baseline'ın %72'sinin altına inerse kambur
+  neck_forward_angle_threshold: 25.0 # Baş öne eğilme açısı
+  autoencoder_anomaly_threshold: 1.50 # Anomali skoru eşiği
+  min_shoulder_width_px: 95          # Masada oturan gerçek kullanıcı eşiği (arka plan kişilerini eler)
+  min_pose_confidence: 0.40          # Güvenilir iskelet güven eşiği (boş sandalyedeki halüsinasyonları engeller)
+
+decision:
+  window_size: 10              # Son 10 kontrolün kayan penceresi (hızlı tepki)
+  bad_posture_ratio: 0.60       # Kayan pencerede %60+ bozuk duruş olursa uyar
+  cooldown_seconds: 15          # Uyarı verildikten sonra bekleme süresi
+
+widget:
+  enable: true                 # Masaüstü yüzen durum göstergesi rozeti
+  opacity: 0.93
+
+alerts:
+  enable_sound: true
+  enable_toast: true
+  toast_title: "🪑 DeskPosture Ergonomi Uyarısı"
+  toast_message: "Duruşunuz bozuldu! Lütfen sırtınızı dikleştirin ve omuzlarınızı dengeleyin."
+
+paths:
+  data_dir: "data"
+  models_dir: "models"
+  log_file: "data/posture_history.json"
+
+
