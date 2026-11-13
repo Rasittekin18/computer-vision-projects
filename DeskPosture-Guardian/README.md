@@ -25,10 +25,12 @@ Developed by **[Raşit Tekin](https://github.com/Rasittekin18)**.
 
 Gün boyunca bilgisayar karşısında kod yazarken veya çalışırken farkında olmadan kamburlaşır, boynumuzu öne büker ya da omurgamızı bir tarafa eğeriz. Bu durum uzun vadede kronik boyun fıtığına, sırt ağrılarına ve duruş bozukluğuna (kifoz) yol açar.
 
-**DeskPosture Guardian**, standart bir web kamerasını kullanarak kullanıcının oturma duruşunu arka planda CPU'yu yormadan (80+ FPS) analiz eder:
-- Duruşunuz bozulduğunda masaüstünüzde her zaman en üstte duran **yüzen mini durum rozeti (Floating Widget)** anında **KIRMIZI**'ya döner.
-- Bozuk duruş ısrarla sürerse nazik bir ses tonu ve Windows masaüstü bildirimi (Toast) ile sizi uyarır.
-- Gün sonunda **Streamlit Analitik Paneli** üzerinden 0-100 omurga sağlık skorunuzu, duruş dağılımınızı ve Autoencoder anomali grafiğinizi inceleyebilirsiniz.
+**DeskPosture Guardian**, standart bir web kamerasını kullanarak kullanıcının oturma duruşunu arka planda CPU'yu yormadan analiz eder:
+- Tek kamera sahipliği ile arka plan servisi çalışırken dahi çakışma olmadan **Canlı Kamera (HUD)** ve **3 Saniyede Kalibrasyon** açılabilir.
+- Duruşunuz bozulduğunda masaüstünüzde her zaman en üstte duran, konumu hatırlanan **yüzen mini durum rozeti (Floating Widget)** anında **KIRMIZI**'ya döner ve günlük ergonomi puanınızı gösterir.
+- Bozuk duruş belirlenen süre boyunca sürerse nazik bir ses tonu ve Windows masaüstü bildirimi (Native Tray / WinRT Toast) ile sizi uyarır; toplantıdayken tek tıkla **30 dk Sessiz Mod (DND)** açılabilir.
+- **20-20-20 Mola Hatırlatıcısı** kesintisiz oturma süresini takip eder (masadan 2 dk uzaklaşınca otomatik sıfırlanır) ve **Windows Açılışında Başlat** seçeneği sunar.
+- Gün sonunda **Streamlit Analitik Paneli** üzerinden 0-100 omurga sağlık skorunuzu, 7 günlük trendinizi, Autoencoder anomali grafiğinizi inceleyebilir ve **Ayarlar** sekmesinden eşikleri canlı olarak değiştirebilirsiniz.
 
 ---
 
@@ -110,12 +112,13 @@ $$R_v = \frac{k \cdot V_{\text{düşey}}}{k \cdot W_{\text{omuz}}} = \frac{V_{\t
 - **Decoder:** 2 boyutlu gizli uzaydan dik duruş profilini yeniden inşa eder ($2 \to 16 \to 6$).
 - Yalnızca sağlıklı ve dik oturuş vektörleriyle eğitilir. Duruş bozulduğunda model bunu tanıyamaz ve rekonstrüksiyon hatası ($MSE = \frac{1}{D} \sum (x_i - \hat{x}_i)^2$) anomali skoru olarak yükselir.
 
-### 3. Masada Değil (No Person) & Arka Plan Filtresi
-Önceki sistemlerde boş sandalyedeki kıyafet kıvrımları veya arka plandaki kişiler sahte alarmlara yol açıyordu. Yeni mimaride:
-- Omuz genişliği en az `95 px` (ekran genişliğinin en az %16'sı) olmak zorunda.
-- Kullanıcı yatay merkez koridorunda (%12 - %88) bulunmak zorunda.
-- Burun ve omuz görünürlük güveni $\ge 0.35$ olmak zorunda.
-Bu sayede masadan kalkıldığında sistem anında `MASADA YOK` durumuna geçer ve birikmiş alarm kuyruklarını temizler.
+### 3. Masada Değil (No Person) & Çözünürlükten Bağımsız Filtre
+Önceki sistemlerde boş sandalyedeki kıyafet kıvrımları veya arka plandaki kişiler sahte alarmlara yol açıyordu. Güncel mimaride:
+- Omuz genişliği kare genişliğinin en az **%15**'i (`min_shoulder_width_ratio: 0.15`) olmak zorundadır (480p ve 1080p kameralarla uyumludur).
+- Kullanıcı yatay merkez koridorunda (%10 - %90) bulunmak zorundadır.
+- Burun ve her iki omuz görünürlük güveni $\ge 0.35$ olmak zorundadır.
+- Kayan pencere kare sayısına değil **saniyeye** (`sustained_bad_seconds`) bağlıdır; bu sayede 2 FPS arka plan modu ile yüksek FPS canlı HUD aynı kararlılıkta çalışır.
+Bu sayede masadan kalkıldığında sistem anında `MASADA YOK` durumuna geçer ve düşük CPU bekleme moduna (`1.5s`) iner.
 
 ---
 
@@ -169,22 +172,23 @@ DeskPosture-Guardian/
 │   ├── floating_widget.png
 │   └── streamlit_dashboard.png
 ├── configs/
-│   ├── config.yaml          # Eşik değerleri, kamera ID, kontrol aralıkları
+│   ├── config.yaml          # Eşik değerleri, kamera ID, mola ve bildirim ayarları
 │   └── calibration.json     # Kişisel kalibrasyon referans parametreleri
 ├── data/
-│   └── posture_history.json # Zaman damgalı ergonomi ve anomali logları
+│   └── posture_history.json # Örnek / eski zaman damgalı loglar (SQLite'a otomatik aktarılır)
 ├── models/
 │   ├── pose_landmarker_lite.task  # Google MediaPipe LiteRT model dosyası
-│   ├── posture_mlp.pth            # %100 Val Accuracy PyTorch MLP ağırlıkları
+│   ├── posture_mlp.pth            # Z-Score normalize %100 Val Accuracy PyTorch MLP ağırlıkları
 │   ├── posture_autoencoder.pth    # İdeal duruş Autoencoder ağırlıkları
 │   └── feature_norm.json          # Z-Score normalizasyon istatistikleri
 ├── src/
-│   ├── alert_manager.py     # Windows Toast bildirim ve ses yöneticisi
-│   ├── detector.py          # Biyomekanik çıkarım ve kayan pencere motoru
-│   ├── floating_widget.py   # Always-on-top Masaüstü yüzen durum rozeti
+│   ├── alert_manager.py     # Native Tray & WinRT Toast bildirim, ses ve DND yöneticisi
+│   ├── detector.py          # Biyomekanik + MLP + Autoencoder hibrit motor ve Türkçe HUD
+│   ├── floating_widget.py   # Konum hafızalı, thread-safe Always-on-Top durum rozeti
 │   ├── model.py             # PostureMLP ve Autoencoder mimarileri
-│   ├── train.py             # Model eğitim boru hattı
-│   └── tray_app.py          # Sistem tepsisi ve widget servis yöneticisi
+│   ├── storage.py           # Eşzamanlı erişime güvenli SQLite WAL depolama katmanı
+│   ├── train.py             # Normalize edilmiş model eğitim boru hattı
+│   └── tray_app.py          # Tek kameralı sistem tepsisi, gömülü HUD & kalibrasyon servisi
 ├── ARKA_PLANDA_BASLAT.bat   # Arka plan servisi başlatıcı
 ├── CANLI_TAKIP_BASLAT.bat   # Canlı HUD başlatıcı
 ├── ERGONOMI_PANELI.bat      # Streamlit panel başlatıcı
@@ -203,8 +207,8 @@ DeskPosture-Guardian/
 - **Derin Öğrenme:** PyTorch (MLP, Autoencoder), MediaPipe Pose (LiteRT)
 - **Görüntü İşleme:** OpenCV (cv2)
 - **Arayüz & Web:** Streamlit, Tkinter (Floating Widget), Pystray (System Tray)
-- **Veri Analitiği:** Pandas, NumPy, Matplotlib
-- **Bildirim & Ses:** Plyer (Windows Toast), Winsound
+- **Veri Analitiği & Depolama:** SQLite (WAL), Pandas, NumPy, Matplotlib
+- **Bildirim & Ses:** Windows Native Tray Notify, WinRT Toast, Winsound
 
 ---
 

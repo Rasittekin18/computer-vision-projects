@@ -41,3 +41,10 @@ venv.bak/
 # OS files
 .DS_Store
 Thumbs.db
+
+# Runtime / Local User Data
+*.db
+*.db-wal
+*.db-shm
+app.log
+widget_state.json

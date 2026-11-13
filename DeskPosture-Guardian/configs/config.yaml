@@ -2,7 +2,9 @@ camera:
   device_index: 0
   frame_width: 640
   frame_height: 480
-  check_interval_seconds: 0.5  # Düşük CPU için her 0.5 saniyede 1 kontrol
+  mirror_preview: true
+  check_interval_seconds: 0.5   # Aktifken kontrol aralığı (saniye)
+  idle_interval_seconds: 1.5    # Masada kimse yokken düşük CPU bekleme aralığı
 
 model:
   architecture: "posture_mlp_autoencoder"
@@ -18,32 +20,40 @@ model:
 
 ergonomics:
   # Mesafe-bağımsız açı ve oran eşikleri (Doğal çalışma alanı toleransları)
-  shoulder_tilt_threshold_deg: 12.5  # Omuz eğimi 12.5 dereceden büyükse ve baş kaymışsa yana eğik
-  default_baseline_drop_ratio: 0.44  # Normal dik oturuşta boyun/omuz oranı
-  slouch_tolerance_ratio: 0.72       # Baseline'ın %72'sinin altına inerse kambur
-  neck_forward_angle_threshold: 25.0 # Baş öne eğilme açısı
-  autoencoder_anomaly_threshold: 1.50 # Anomali skoru eşiği
-  min_shoulder_width_px: 95          # Masada oturan gerçek kullanıcı eşiği (arka plan kişilerini eler)
-  min_pose_confidence: 0.40          # Güvenilir iskelet güven eşiği (boş sandalyedeki halüsinasyonları engeller)
+  shoulder_tilt_threshold_deg: 12.5   # Omuz eğimi eşiği
+  default_baseline_drop_ratio: 0.44   # Normal dik oturuşta boyun/omuz oranı
+  slouch_tolerance_ratio: 0.72        # Baseline'ın %72'sinin altına inerse kambur
+  neck_forward_angle_threshold: 25.0  # Baş öne eğilme açısı
+  autoencoder_anomaly_threshold: 1.80 # Anomali skoru eşiği (Z-score normalize MSE)
+  min_shoulder_width_ratio: 0.15      # Kare genişliğinin en az %15'i (çözünürlükten bağımsız)
+  min_shoulder_width_px: 80           # Eski uyumluluk alt sınırı
+  min_pose_confidence: 0.40           # İskelet tespit güven eşiği
 
 decision:
-  window_size: 10              # Son 10 kontrolün kayan penceresi (hızlı tepki)
-  bad_posture_ratio: 0.60       # Kayan pencerede %60+ bozuk duruş olursa uyar
-  cooldown_seconds: 15          # Uyarı verildikten sonra bekleme süresi
+  sustained_bad_seconds: 8.0    # Uyarı vermeden önce sürekli bozuk duruş penceresi (saniye)
+  window_size: 16               # Kayan pencere üst sınırı
+  bad_posture_ratio: 0.65       # Pencerede %65+ bozuk duruş olursa uyar
+  good_recovery_seconds: 3.0    # Dik oturuşa geçince sayacın sıfırlanma süresi
+  cooldown_seconds: 45          # İki uyarı arasındaki minimum bekleme süresi (saniye)
+  log_interval_seconds: 5.0     # Veritabanına periyodik kayıt aralığı (saniye)
+
+breaks:
+  enable_break_reminder: true
+  eye_break_interval_minutes: 20 # 20-20-20 göz ve esneme molası hatırlatıcısı
+  away_reset_seconds: 120        # Masadan kalkınca oturma sayacını sıfırlama süresi
 
 widget:
-  enable: true                 # Masaüstü yüzen durum göstergesi rozeti
+  enable: true
   opacity: 0.93
 
 alerts:
   enable_sound: true
   enable_toast: true
-  toast_title: "🪑 DeskPosture Ergonomi Uyarısı"
+  toast_title: "DeskPosture Ergonomi Asistanı"
   toast_message: "Duruşunuz bozuldu! Lütfen sırtınızı dikleştirin ve omuzlarınızı dengeleyin."
 
 paths:
   data_dir: "data"
   models_dir: "models"
   log_file: "data/posture_history.json"
-
-
+  db_file: "data/posture_history.db"

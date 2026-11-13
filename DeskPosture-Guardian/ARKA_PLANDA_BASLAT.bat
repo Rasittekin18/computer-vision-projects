@@ -2,10 +2,9 @@
 chcp 65001 > nul
 cd /d "%~dp0"
 title DeskPosture Guardian - Sistem Tepsisi
-echo ======================================================
-echo 🪑 DeskPosture Guardian: Arka Plan Servisi Başlatılıyor
-echo ======================================================
-echo Görev çubuğunda saatin yanındaki simgeye sağ tıklayarak
-echo veya ekrandaki yüzen durum rozetinden takip edebilirsiniz.
-echo.
-python main.py --tray
+where pythonw >nul 2>nul
+if %errorlevel%==0 (
+    start "" pythonw main.py --tray
+) else (
+    python main.py --tray
+)
