@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DocSnap Desktop — Akıllı Belge, Fiş ve Ders Notu Tarayıcı</title>
+  <link rel="stylesheet" href="/static/css/styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Üst Araç Çubuğu -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <path d="M5 7V5a2 2 0 0 1 2-2h2M15 3h2a2 2 0 0 1 2 2v2M19 17v2a2 2 0 0 1-2 2h-2M9 21H7a2 2 0 0 1-2-2v-2" stroke="#38BDF8" stroke-width="2" stroke-linecap="round"/>
+            <path d="M8 7h8l1.5 10H6.5L8 7Z" fill="rgba(56, 189, 248, 0.16)" stroke="#F1F5F9" stroke-width="1.5" stroke-linejoin="round"/>
+            <path d="M9.5 11h5M9.2 14h5.6" stroke="#38BDF8" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title-row">
+            <span class="brand-title">DocSnap Desktop</span>
+            <span class="badge badge-version" id="versionBadge">v2.0</span>
+          </div>
+          <span class="brand-subtitle">Akıllı Belge, Fiş ve Ders Notu Tarayıcı</span>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button class="btn btn-secondary" id="btnAddFiles" title="Ctrl+O">
+          <span>+ Dosya / PDF Ekle</span>
+        </button>
+        <button class="btn btn-secondary" id="btnImportFolder" title="Klasördeki tüm görsel ve PDF'leri çalışma alanına aktar">
+          <span>Klasör İçe Aktar</span>
+        </button>
+        <button class="btn btn-secondary" id="btnWebcam" title="Web kamerasıyla belge yakala">
+          <span>Kamera Çek</span>
+        </button>
+        <button class="btn btn-secondary" id="btnBatchModal" title="Bir klasörü doğrudan PDF'e dönüştür">
+          <span>Toplu Klasör → PDF</span>
+        </button>
+        <div class="divider-v"></div>
+        <button class="btn btn-secondary" id="btnExportZip" disabled>
+          <span>ZIP İndir</span>
+        </button>
+        <button class="btn btn-primary" id="btnExportPdf" disabled title="Ctrl+S">
+          <span>PDF Oluştur &amp; İndir</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Gizli Dosya Girişleri -->
+    <input type="file" id="fileInput" multiple accept=".jpg,.jpeg,.png,.bmp,.webp,.tif,.tiff,.pdf" hidden />
+    <input type="file" id="folderInput" webkitdirectory directory multiple hidden />
+
+    <!-- Ana 3 Sütunlu Stüdyo Alanı -->
+    <main class="workspace">
+      <!-- Sol Panel: Sayfa Kuyruğu -->
+      <aside class="sidebar-left">
+        <div class="panel-header">
+          <div>
+            <h2>Sayfa Kuyruğu</h2>
+            <span class="muted-text" id="pageCountLabel">0 sayfa</span>
+          </div>
+          <button class="btn-icon-text" id="btnClearAll" title="Tüm sayfaları temizle" disabled>Temizle</button>
+        </div>
+
+        <div class="dropzone" id="dropzone">
+          <div class="dropzone-icon">📄</div>
+          <div class="dropzone-title">Görsel veya PDF Sürükleyin</div>
+          <div class="dropzone-hint">JPG, PNG, WEBP, TIFF, PDF · Ctrl+V yapıştır</div>
+        </div>
+
+        <div class="page-list" id="pageList" aria-label="Yüklü sayfalar"></div>
+      </aside>
+
+      <!-- Orta Panel: İnteraktif Canvas Stüdyosu -->
+      <section class="canvas-stage">
+        <div class="stage-toolbar">
+          <div class="segmented" role="tablist" aria-label="Görünüm Modu">
+            <button class="seg-btn active" data-view-mode="corners">Köşe Düzenleme</button>
+            <button class="seg-btn" data-view-mode="split">Önce / Sonra</button>
+            <button class="seg-btn" data-view-mode="preview">Temiz Önizleme</button>
+          </div>
+
+          <div class="stage-tools">
+            <button class="btn btn-ghost" id="btnAutoCorners" disabled title="Otomatik Sınır Bul (Space)">Otomatik Köşe</button>
+            <button class="btn btn-ghost" id="btnFullPage" disabled title="Köşeleri tam kenara al">Tam Sayfa</button>
+            <button class="btn btn-ghost" id="btnDeskew" disabled title="Metin satırı eğikliğini otomatik düzelt">Hizala (Deskew)</button>
+            <button class="btn btn-ghost" id="btnRotateCCW" disabled title="90° Sola Döndür">↺ -90°</button>
+            <button class="btn btn-ghost" id="btnRotateCW" disabled title="90° Sağa Döndür (R)">↻ +90°</button>
+            <button class="btn btn-ghost" id="btnUndoCorners" disabled title="Geri Al (Ctrl+Z)">Geri Al</button>
+            <button class="btn btn-ghost" id="btnToggleGrid" disabled title="3x3 Hizalama Izgarası">Izgara</button>
+            <div class="divider-v"></div>
+            <button class="btn btn-ghost btn-compact" id="btnZoomOut" disabled>−</button>
+            <span class="zoom-label" id="zoomLabel">Sığdır</span>
+            <button class="btn btn-ghost btn-compact" id="btnZoomIn" disabled>+</button>
+            <button class="btn btn-ghost btn-compact" id="btnZoomReset" disabled>Sığdır</button>
+          </div>
+        </div>
+
+        <div class="canvas-wrap" id="canvasWrap">
+          <canvas id="editorCanvas"></canvas>
+
+          <div class="empty-state" id="emptyState">
+            <div class="empty-card">
+              <h3>Belgenizi Yükleyin, Yapıştırın veya Kamerayla Çekin</h3>
+              <p>
+                Eğik veya gölgeli ders notu, kitap sayfası, fiş fotoğrafı ya da mevcut PDF dosyalarını
+                bırakın (veya <strong>Ctrl+V</strong> ile yapıştırın). DocSnap otomatik köşe bulur,
+                gölgeleri siler ve temiz PDF üretir.
+              </p>
+              <div class="empty-actions">
+                <button class="btn btn-primary" id="btnEmptyAdd">+ Belge / PDF Seç</button>
+                <button class="btn btn-secondary" id="btnEmptyCam">Kameradan Çek</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="canvas-loading hidden" id="canvasLoading">
+            <div class="spinner"></div>
+            <span>İşleniyor...</span>
+          </div>
+        </div>
+
+        <div class="stage-statusbar">
+          <span id="statusFileInfo">Hazır — Bir belge ekleyerek başlayın</span>
+          <span id="statusHintText">İpucu: Köşede büyüteç açılır · Kenar ortasından paralel kaydırın · Ctrl+V yapıştırın</span>
+        </div>
+      </section>
+
+      <!-- Sağ Panel: Sekmeli Denetçi -->
+      <aside class="sidebar-right">
+        <div class="inspector-tabs" role="tablist">
+          <button class="tab-btn active" data-inspector-tab="filter">Düzen &amp; Filtre</button>
+          <button class="tab-btn" data-inspector-tab="ocr">OCR &amp; Fiş</button>
+          <button class="tab-btn" data-inspector-tab="export">PDF &amp; Rapor</button>
+        </div>
+
+        <div class="inspector-scroll">
+          <!-- Sekme 1: Düzen & Filtre -->
+          <div id="tabPaneFilter" class="tab-pane">
+            <section class="inspector-section">
+              <div class="section-title-row">
+                <h3>Ön İşleme Modu</h3>
+                <span class="pill" id="activeModeBadge">Belge Beyazlatma</span>
+              </div>
+              <div class="preset-grid" id="presetGrid">
+                <button class="preset-card active" data-mode="magic_white">
+                  <span class="preset-name">Belge Beyazlatma</span>
+                  <span class="preset-desc">Gölgeleri temizler, mürekkebi korur</span>
+                </button>
+                <button class="preset-card" data-mode="bw_print">
+                  <span class="preset-name">Siyah-Beyaz Baskı</span>
+                  <span class="preset-desc">Uyarlamalı eşik + leke temizliği</span>
+                </button>
+                <button class="preset-card" data-mode="contrast_boost">
+                  <span class="preset-name">Kontrast Artırılmış</span>
+                  <span class="preset-desc">LAB CLAHE ile soluk yazıları açar</span>
+                </button>
+                <button class="preset-card" data-mode="clean_gray">
+                  <span class="preset-name">Temiz Gri Tarama</span>
+                  <span class="preset-desc">Dengeli gri ton tarayıcı görünümü</span>
+                </button>
+                <button class="preset-card preset-card-wide" data-mode="original">
+                  <span class="preset-name">Orijinal (Yalnızca Perspektif)</span>
+                  <span class="preset-desc">Doğrudan düzeltilmiş ham renkler</span>
+                </button>
+              </div>
+            </section>
+
+            <section class="inspector-section">
+              <div class="section-title-row">
+                <h3>Canlı İnce Ayar</h3>
+                <button class="btn-link" id="btnResetParams" disabled>Varsayılan</button>
+              </div>
+
+              <div class="slider-group">
+                <div class="slider-row">
+                  <label for="sliderShadow">Gölge Giderme</label>
+                  <span id="valShadow">0.90</span>
+                </div>
+                <input type="range" id="sliderShadow" min="0" max="100" value="90" disabled />
+              </div>
+
+              <div class="slider-group">
+                <div class="slider-row">
+                  <label for="sliderWhiten">Kağıt Beyazlatma</label>
+                  <span id="valWhiten">0.42</span>
+                </div>
+                <input type="range" id="sliderWhiten" min="0" max="100" value="42" disabled />
+              </div>
+
+              <div class="slider-group">
+                <div class="slider-row">
+                  <label for="sliderContrast">Kontrast</label>
+                  <span id="valContrast">1.15</span>
+                </div>
+                <input type="range" id="sliderContrast" min="50" max="240" value="115" disabled />
+              </div>
+
+              <div class="slider-group">
+                <div class="slider-row">
+                  <label for="sliderBrightness">Parlaklık</label>
+                  <span id="valBrightness">8</span>
+                </div>
+                <input type="range" id="sliderBrightness" min="-50" max="50" value="8" disabled />
+              </div>
+
+              <div class="slider-group">
+                <div class="slider-row">
+                  <label for="sliderSharpness">Keskinlik</label>
+                  <span id="valSharpness">0.45</span>
+                </div>
+                <input type="range" id="sliderSharpness" min="0" max="180" value="45" disabled />
+              </div>
+
+              <div class="slider-group">
+                <div class="slider-row">
+                  <label for="sliderDenoise">Gürültü Azaltma</label>
+                  <span id="valDenoise">2</span>
+                </div>
+                <input type="range" id="sliderDenoise" min="0" max="9" step="1" value="2" disabled />
+              </div>
+
+              <div id="bwExtraControls" class="bw-controls hidden">
+                <div class="slider-group">
+                  <div class="slider-row">
+                    <label for="sliderBlockSize">Eşik Blok Boyutu</label>
+                    <span id="valBlockSize">25</span>
+                  </div>
+                  <input type="range" id="sliderBlockSize" min="5" max="75" step="2" value="25" disabled />
+                </div>
+
+                <div class="slider-group">
+                  <div class="slider-row">
+                    <label for="sliderCConst">Eşik Sabiti (C)</label>
+                    <span id="valCConst">9</span>
+                  </div>
+                  <input type="range" id="sliderCConst" min="-15" max="35" step="1" value="9" disabled />
+                </div>
+
+                <label class="checkbox-row">
+                  <input type="checkbox" id="chkMorphClean" disabled />
+                  <span>Morfolojik Küçük Leke Temizliği</span>
+                </label>
+              </div>
+
+              <button class="btn btn-secondary btn-block" id="btnApplyAllPages" disabled>
+                Bu Filtreyi Tüm Sayfalara Uygula
+              </button>
+            </section>
+
+            <section class="inspector-section">
+              <div class="section-title-row">
+                <h3>Canlı Histogram (RGB &amp; Luma)</h3>
+                <span class="muted-text">Pozlama Dengesi</span>
+              </div>
+              <canvas id="histogramCanvas" width="290" height="84" class="histogram-canvas"></canvas>
+            </section>
+          </div>
+
+          <!-- Sekme 2: OCR & Fiş -->
+          <div id="tabPaneOcr" class="tab-pane hidden">
+            <section class="inspector-section">
+              <div class="section-title-row">
+                <h3>OCR Metin &amp; Fiş Okuma</h3>
+                <span class="pill pill-muted" id="ocrBadge">Kontrol ediliyor</span>
+              </div>
+              <div class="row-gap">
+                <button class="btn btn-primary btn-flex" id="btnRunOcr" disabled>Bu Sayfayı Oku</button>
+                <button class="btn btn-secondary btn-flex" id="btnOcrAll" disabled>Tümünü Oku</button>
+              </div>
+
+              <div id="receiptBox" class="receipt-box hidden">
+                <div class="receipt-grid">
+                  <div><span class="muted-text">Başlık / İşletme:</span> <strong id="rcptMerchant">—</strong></div>
+                  <div><span class="muted-text">Tarih:</span> <strong id="rcptDate">—</strong></div>
+                  <div><span class="muted-text">KDV:</span> <strong id="rcptTax">—</strong></div>
+                  <div><span class="muted-text">Toplam:</span> <strong id="rcptTotal">—</strong></div>
+                </div>
+              </div>
+
+              <div id="ocrTextBox" class="ocr-text-wrap hidden">
+                <textarea id="ocrTextarea" rows="10" placeholder="Okunan metin burada görünür..."></textarea>
+                <div class="row-gap">
+                  <button class="btn btn-secondary btn-flex" id="btnCopyOcr">Metni Kopyala</button>
+                  <button class="btn btn-secondary btn-flex" id="btnSaveOcrTxt">.TXT İndir</button>
+                </div>
+              </div>
+            </section>
+
+            <section class="inspector-section">
+              <h3>Toplu Fiş &amp; Harcama Raporu</h3>
+              <p class="muted-text" style="margin: 0 0 10px; line-height: 1.4;">
+                Kuyruktaki tüm fiş/belge sayfalarını tarayarak işletme, tarih, KDV ve toplam tutarı Excel uyumlu tablo (`.csv`) olarak indirir.
+              </p>
+              <button class="btn btn-secondary btn-block" id="btnExportReceiptsCsv" disabled>
+                Toplu Fiş Raporu İndir (.CSV)
+              </button>
+            </section>
+          </div>
+
+          <!-- Sekme 3: PDF & Rapor -->
+          <div id="tabPaneExport" class="tab-pane hidden">
+            <section class="inspector-section">
+              <h3>PDF Çıktı Ayarları</h3>
+
+              <div class="field-row">
+                <label for="pdfFilename">Dosya Adı</label>
+                <input type="text" id="pdfFilename" value="DocSnap_Tarama.pdf" />
+              </div>
+
+              <div class="two-col">
+                <div class="field-row">
+                  <label for="pdfPageSize">Sayfa Boyutu</label>
+                  <select id="pdfPageSize">
+                    <option value="a4" selected>A4</option>
+                    <option value="letter">Letter</option>
+                    <option value="original">Orijinal</option>
+                  </select>
+                </div>
+                <div class="field-row">
+                  <label for="pdfMargin">Kenar (mm)</label>
+                  <input type="number" id="pdfMargin" min="0" max="25" value="6" />
+                </div>
+              </div>
+
+              <div class="slider-group">
+                <div class="slider-row">
+                  <label for="pdfQuality">PDF Görüntü Kalitesi</label>
+                  <span id="valPdfQuality">90%</span>
+                </div>
+                <input type="range" id="pdfQuality" min="50" max="100" value="90" />
+              </div>
+
+              <label class="checkbox-row">
+                <input type="checkbox" id="chkSearchablePdf" />
+                <span>Aranabilir PDF (OCR Metin Katmanlı)</span>
+              </label>
+
+              <button class="btn btn-secondary btn-block" id="btnSaveSettings">
+                Bu Tercihleri Varsayılan Olarak Kaydet
+              </button>
+            </section>
+
+            <section class="inspector-section">
+              <h3>Tekil Sayfa İndirme</h3>
+              <div class="row-gap">
+                <button class="btn btn-secondary btn-flex" id="btnDownloadSinglePng" disabled>Temiz PNG İndir</button>
+                <button class="btn btn-secondary btn-flex" id="btnDownloadSingleJpg" disabled>Temiz JPG İndir</button>
+              </div>
+            </section>
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <!-- Webcam Modal -->
+    <div class="modal-backdrop hidden" id="webcamModal">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3>Kamera ile Belge Yakala</h3>
+          <button class="btn-icon" id="btnCloseWebcam" aria-label="Kapat">✕</button>
+        </div>
+        <div class="modal-body">
+          <div class="webcam-controls-row">
+            <div class="row-gap">
+              <label for="webcamIndexSelect" class="muted-text">Kamera:</label>
+              <select id="webcamIndexSelect" style="width: auto;">
+                <option value="0" selected>Kamera 0 (Varsayılan)</option>
+                <option value="1">Kamera 1</option>
+                <option value="2">Kamera 2</option>
+              </select>
+            </div>
+            <label class="checkbox-row" style="margin-top: 0;">
+              <input type="checkbox" id="chkWebcamMirror" />
+              <span>Ayna Çevir</span>
+            </label>
+          </div>
+          <div class="webcam-stage">
+            <img id="webcamPreview" alt="Canlı Kamera Önizleme" />
+            <video id="browserWebcamVideo" class="hidden" autoplay playsinline></video>
+            <div class="webcam-hint" id="webcamHintText">
+              OpenCV canlı belge sınırını yeşil çerçeveyle vurgular.
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" id="btnCloseWebcamFooter">Kapat</button>
+          <button class="btn btn-primary" id="btnCaptureWebcam">Fotoğraf Yakala &amp; Ekle</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toplu Klasör İşleme Modal -->
+    <div class="modal-backdrop hidden" id="batchModal">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3>Toplu Klasör İşleme → Çok Sayfalı PDF</h3>
+          <button class="btn-icon" id="btnCloseBatch" aria-label="Kapat">✕</button>
+        </div>
+        <div class="modal-body">
+          <div class="field-row">
+            <label for="batchSourceDir">Kaynak Görüntü Klasörü</label>
+            <div class="row-gap">
+              <input type="text" id="batchSourceDir" placeholder="C:\Belgelerim\DersNotlari" />
+              <button class="btn btn-secondary" id="btnPickBatchSource">Gözat</button>
+            </div>
+          </div>
+          <div class="field-row">
+            <label for="batchOutputPdf">Çıktı PDF Yolu (Boş bırakılırsa kaynak klasöre kaydedilir)</label>
+            <input type="text" id="batchOutputPdf" placeholder="Otomatik: DocSnap_Toplu_Tarama.pdf" />
+          </div>
+          <div class="two-col">
+            <div class="field-row">
+              <label for="batchMode">Filtre Profili</label>
+              <select id="batchMode">
+                <option value="magic_white" selected>Belge Beyazlatma</option>
+                <option value="bw_print">Siyah-Beyaz Baskı</option>
+                <option value="contrast_boost">Kontrast Artırılmış</option>
+                <option value="clean_gray">Temiz Gri Tarama</option>
+                <option value="original">Orijinal</option>
+              </select>
+            </div>
+            <div class="field-row">
+              <label for="batchPageSize">PDF Sayfa Boyutu</label>
+              <select id="batchPageSize">
+                <option value="a4" selected>A4</option>
+                <option value="letter">Letter</option>
+                <option value="original">Orijinal</option>
+              </select>
+            </div>
+          </div>
+          <label class="checkbox-row">
+            <input type="checkbox" id="batchSaveImages" />
+            <span>Her temizlenmiş sayfayı ayrı `.jpg` dosyası olarak da kaydet</span>
+          </label>
+          <label class="checkbox-row">
+            <input type="checkbox" id="batchSearchableOcr" />
+            <span>Aranabilir PDF (OCR Katmanı Ekle)</span>
+          </label>
+
+          <div id="batchProgressBox" class="batch-progress hidden">
+            <div class="progress-track">
+              <div class="progress-fill" id="batchProgressFill" style="width: 0%"></div>
+            </div>
+            <div class="progress-meta">
+              <span id="batchProgressText">Hazırlanıyor...</span>
+              <button class="btn-link hidden" id="btnRevealBatchOutput">Klasörde Göster</button>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" id="btnCancelBatchFooter">Kapat</button>
+          <button class="btn btn-primary" id="btnStartBatch">Toplu Taramayı Başlat</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bildirim Toast Kutusu -->
+    <div id="toastContainer" class="toast-container"></div>
+  </div>
+
+  <script src="/static/js/canvas_editor.js"></script>
+  <script src="/static/js/app.js"></script>
+</body>
+</html>

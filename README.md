@@ -6,6 +6,7 @@
 ![PyTorch](https://img.shields.io/badge/PyTorch-2.x-EE4C2C?logo=pytorch&logoColor=white)
 ![OpenCV](https://img.shields.io/badge/OpenCV-4.x%2F5.x-green?logo=opencv&logoColor=white)
 ![MediaPipe](https://img.shields.io/badge/MediaPipe-Google-orange?logo=google&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-Studio-009688?logo=fastapi&logoColor=white)
 ![Streamlit](https://img.shields.io/badge/Streamlit-1.62-red?logo=streamlit&logoColor=white)
 ![YOLOv8](https://img.shields.io/badge/YOLOv8-Ultralytics-yellow?logo=yolo&logoColor=white)
 ![License](https://img.shields.io/badge/License-MIT-purple)
@@ -13,7 +14,7 @@
 
 <br/>
 
-**A comprehensive, production-oriented monorepo showcasing 13 real-world Computer Vision, Deep Learning, and OpenCV applications.**  
+**A comprehensive, production-oriented monorepo showcasing 14 real-world Computer Vision, Deep Learning, and OpenCV applications.**  
 Developed by **[Raşit Tekin](https://github.com/Rasittekin18)**.
 
 [Proje Listesi](#-projeler-ve-modüller) • [Kurulum & Çalıştırma](#-kurulum-ve-genel-kullanım) • [Teknolojiler](#-kullanılan-teknolojiler) • [İletişim](#-yazar)
@@ -24,7 +25,7 @@ Developed by **[Raşit Tekin](https://github.com/Rasittekin18)**.
 
 ## 📌 Genel Bakış (Overview)
 
-Bu repo; sürücü güvenliğinden akıllı otopark sistemlerine, MediaPipe tabanlı biyometrik ve iskelet takibinden YOLOv8 nesne tespitine ve **PyTorch Autoencoder tabanlı ergonomi asistanına** kadar **13 farklı bilgisayarlı görü ve derin öğrenme projesini** tek bir düzenli çatı altında bir araya getirir.
+Bu repo; sürücü güvenliğinden akıllı otopark sistemlerine, MediaPipe tabanlı biyometrik ve iskelet takibinden YOLOv8 nesne tespitine, **PyTorch Autoencoder tabanlı ergonomi asistanından** **OpenCV + FastAPI + Tesseract-OCR destekli akıllı belge/fiş tarama stüdyosuna (DocSnap Desktop)** kadar **14 farklı bilgisayarlı görü ve derin öğrenme projesini** tek bir düzenli çatı altında bir araya getirir.
 
 Her proje kendi alt dizininde bağımsız çalışabilir halde korunmuştur; kendi kaynak kodlarını, modellerini, veri setlerini ve özel dokümantasyonunu içerir.
 
@@ -47,6 +48,7 @@ Her proje kendi alt dizininde bağımsız çalışabilir halde korunmuştur; ken
 | 11 | **7 - Image Processing with OpenCV** | Filtreleme, morfolojik işlemler, kenar bulma ve renk uzayları üzerine kapsamlı modüler eğitim serisi. | OpenCV, NumPy, Matplotlib | [`/7-Image_Processing_with_OpenCV`](./7-Image_Processing_with_OpenCV) |
 | 12 | **OpenCV Image Processing** | Geometrik dönüşümler, eşikleme ve özellik çıkarımı üzerine pratik kod kütüphanesi. | OpenCV, Python | [`/OpenCV_Image_Processing`](./OpenCV_Image_Processing) |
 | 13 | **DeskPosture & Focus Guardian** | Kameraya olan mesafeden bağımsız; MediaPipe iskelet takibi, PostureMLP (%100 doğruluk) ve Autoencoder anomali tespitiyle çalışan, masaüstü yüzen durum rozeti ve Streamlit analitik paneli destekli akıllı ergonomi asistanı. | PyTorch, MediaPipe Pose, OpenCV, Streamlit, Tkinter | [`/DeskPosture-Guardian`](./DeskPosture-Guardian) |
+| 14 | **DocSnap Desktop v2.0** | Telefon veya webcam ile çekilmiş eğik/gölgeli ders notlarını, mevcut PDF'leri ve fişleri 6 stratejili köşe tespiti, perspektif düzeltme, Hough deskew, gölge giderme/beyazlatma, 8 noktalı etkileşimli stüdyo arayüzü ve Tesseract OCR ile temiz çok sayfalı/aranabilir PDF & UTF-8 BOM CSV harcama raporlarına dönüştüren masaüstü belge tarayıcı. | OpenCV, FastAPI, PyMuPDF, Tesseract-OCR, Pillow, Pytest | [`/DocSnap_Desktop`](./DocSnap_Desktop) |
 
 ---
 
@@ -73,7 +75,7 @@ source venv/bin/activate
 
 ### 3. Genel Bağımlılıkları Yükleyin
 ```bash
-pip install opencv-python mediapipe ultralytics torch torchvision streamlit numpy matplotlib scipy pystray plyer
+pip install opencv-python mediapipe ultralytics torch torchvision streamlit numpy matplotlib scipy pystray plyer fastapi uvicorn python-multipart pymupdf pillow
 ```
 
 ### 4. İstediğiniz Projeyi Çalıştırın
@@ -91,6 +93,10 @@ python main.py
 # Örnek 3: DeskPosture Guardian (Canlı Ergonomi & Duruş Takibi)
 cd ../DeskPosture-Guardian
 python main.py --live
+
+# Örnek 4: DocSnap Desktop v2.0 (Akıllı Belge, Fiş ve Ders Notu Tarayıcı)
+cd ../DocSnap_Desktop
+python launch_docsnap.py
 ```
 *(Detaylı proje-özel ayarlar için her alt klasördeki kendi `README.md` dosyasına başvurabilirsiniz).*
 
@@ -99,10 +105,11 @@ python main.py --live
 ## 🛠️ Kullanılan Teknolojiler
 
 - **Programlama Dili:** Python 3.8+
-- **Görüntü İşleme & Çizim:** OpenCV (cv2)
+- **Görüntü İşleme & Çizim:** OpenCV (cv2), Pillow
 - **Biyometrik / İskelet Takibi:** Google MediaPipe (Hands, Pose, Face Mesh)
 - **Derin Öğrenme:** PyTorch (MLP, Autoencoder Anomaly Detection), Ultralytics YOLOv8
-- **Web & Arayüz:** Streamlit, Tkinter (Always-on-top Floating Widget), Pystray
+- **Belge & OCR İşleme:** PyMuPDF (PDF içe/dışa aktarım), Tesseract-OCR
+- **Web & Arayüz:** FastAPI, Uvicorn, Streamlit, HTML5 Canvas, Tkinter (Always-on-top Floating Widget), Pystray
 - **Sayısal Hesaplama & Matematik:** NumPy, SciPy, Pandas, Matplotlib
 
 ---
