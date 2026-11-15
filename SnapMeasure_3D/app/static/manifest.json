@@ -1,0 +1,20 @@
+{
+  "name": "Ölç & Sığar mı? — Kamera Metroloji",
+  "short_name": "Ölç & Sığar mı?",
+  "description": "Tek referanslı (kredi kartı / A4) kamera ile gerçek zamanlı perspektifli ölçü ve sanal eşya sığdırma asistanı.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b1120",
+  "theme_color": "#0b1120",
+  "lang": "tr",
+  "icons": [
+    {
+      "src": "/static/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

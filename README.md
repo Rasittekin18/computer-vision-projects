@@ -7,6 +7,7 @@
 ![OpenCV](https://img.shields.io/badge/OpenCV-4.x%2F5.x-green?logo=opencv&logoColor=white)
 ![MediaPipe](https://img.shields.io/badge/MediaPipe-Google-orange?logo=google&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-Studio-009688?logo=fastapi&logoColor=white)
+![PWA](https://img.shields.io/badge/PWA-WebRTC%20%2B%20Canvas-blueviolet)
 ![Streamlit](https://img.shields.io/badge/Streamlit-1.62-red?logo=streamlit&logoColor=white)
 ![YOLOv8](https://img.shields.io/badge/YOLOv8-Ultralytics-yellow?logo=yolo&logoColor=white)
 ![License](https://img.shields.io/badge/License-MIT-purple)
@@ -14,7 +15,7 @@
 
 <br/>
 
-**A comprehensive, production-oriented monorepo showcasing 14 real-world Computer Vision, Deep Learning, and OpenCV applications.**  
+**A comprehensive, production-oriented monorepo showcasing 15 real-world Computer Vision, Deep Learning, and OpenCV applications.**  
 Developed by **[Raşit Tekin](https://github.com/Rasittekin18)**.
 
 [Proje Listesi](#-projeler-ve-modüller) • [Kurulum & Çalıştırma](#-kurulum-ve-genel-kullanım) • [Teknolojiler](#-kullanılan-teknolojiler) • [İletişim](#-yazar)
@@ -25,7 +26,7 @@ Developed by **[Raşit Tekin](https://github.com/Rasittekin18)**.
 
 ## 📌 Genel Bakış (Overview)
 
-Bu repo; sürücü güvenliğinden akıllı otopark sistemlerine, MediaPipe tabanlı biyometrik ve iskelet takibinden YOLOv8 nesne tespitine, **PyTorch Autoencoder tabanlı ergonomi asistanından** **OpenCV + FastAPI + Tesseract-OCR destekli akıllı belge/fiş tarama stüdyosuna (DocSnap Desktop)** kadar **14 farklı bilgisayarlı görü ve derin öğrenme projesini** tek bir düzenli çatı altında bir araya getirir.
+Bu repo; sürücü güvenliğinden akıllı otopark sistemlerine, MediaPipe tabanlı biyometrik ve iskelet takibinden YOLOv8 nesne tespitine, **PyTorch Autoencoder tabanlı ergonomi asistanından**, **OpenCV + FastAPI + Tesseract-OCR destekli belge tarama stüdyosuna (DocSnap Desktop)** ve **tek referanslı 2D/3D kamera metrolojisi & oda mobilya yerleştiricisine (SnapMeasure 3D)** kadar **15 farklı bilgisayarlı görü ve derin öğrenme projesini** tek bir düzenli çatı altında bir araya getirir.
 
 Her proje kendi alt dizininde bağımsız çalışabilir halde korunmuştur; kendi kaynak kodlarını, modellerini, veri setlerini ve özel dokümantasyonunu içerir.
 
@@ -49,6 +50,7 @@ Her proje kendi alt dizininde bağımsız çalışabilir halde korunmuştur; ken
 | 12 | **OpenCV Image Processing** | Geometrik dönüşümler, eşikleme ve özellik çıkarımı üzerine pratik kod kütüphanesi. | OpenCV, Python | [`/OpenCV_Image_Processing`](./OpenCV_Image_Processing) |
 | 13 | **DeskPosture & Focus Guardian** | Kameraya olan mesafeden bağımsız; MediaPipe iskelet takibi, PostureMLP (%100 doğruluk) ve Autoencoder anomali tespitiyle çalışan, masaüstü yüzen durum rozeti ve Streamlit analitik paneli destekli akıllı ergonomi asistanı. | PyTorch, MediaPipe Pose, OpenCV, Streamlit, Tkinter | [`/DeskPosture-Guardian`](./DeskPosture-Guardian) |
 | 14 | **DocSnap Desktop v2.0** | Telefon veya webcam ile çekilmiş eğik/gölgeli ders notlarını, mevcut PDF'leri ve fişleri 6 stratejili köşe tespiti, perspektif düzeltme, Hough deskew, gölge giderme/beyazlatma, 8 noktalı etkileşimli stüdyo arayüzü ve Tesseract OCR ile temiz çok sayfalı/aranabilir PDF & UTF-8 BOM CSV harcama raporlarına dönüştüren masaüstü belge tarayıcı. | OpenCV, FastAPI, PyMuPDF, Tesseract-OCR, Pillow, Pytest | [`/DocSnap_Desktop`](./DocSnap_Desktop) |
+| 15 | **SnapMeasure 3D (Ölç & Sığar mı?)** | Cebinizdeki kart, A4 kağıt veya yazdırılabilir `15×15 cm` ArUco işaretçi ile fotoğraftan santimetre hassasiyetinde uzunluk/alan ölçen; EXIF kamera kalibrasyonu, otomatik boş zemin bulucu (`/api/auto-floor`), `cv2.SOLVEPNP_IPPE` tabanlı çoklu 3D mobilya yerleşimi, SAT çarpışma & `< 55 cm` dar geçit analizi ve 3× WebRTC stabilizasyonu sunan 2D/3D PWA aracı. | OpenCV (5.x), solvePnP / ArUco, FastAPI, Pillow EXIF, PWA (Canvas & WebRTC), Pytest | [`/SnapMeasure_3D`](./SnapMeasure_3D) |
 
 ---
 
@@ -97,6 +99,10 @@ python main.py --live
 # Örnek 4: DocSnap Desktop v2.0 (Akıllı Belge, Fiş ve Ders Notu Tarayıcı)
 cd ../DocSnap_Desktop
 python launch_docsnap.py
+
+# Örnek 5: SnapMeasure 3D (Tek Referanslı 2D & 3D Ölçü / Mobilya Yerleşim PWA)
+cd ../SnapMeasure_3D
+python -m uvicorn app.main:app --host 0.0.0.0 --port 8000
 ```
 *(Detaylı proje-özel ayarlar için her alt klasördeki kendi `README.md` dosyasına başvurabilirsiniz).*
 
@@ -109,8 +115,9 @@ python launch_docsnap.py
 - **Biyometrik / İskelet Takibi:** Google MediaPipe (Hands, Pose, Face Mesh)
 - **Derin Öğrenme:** PyTorch (MLP, Autoencoder Anomaly Detection), Ultralytics YOLOv8
 - **Belge & OCR İşleme:** PyMuPDF (PDF içe/dışa aktarım), Tesseract-OCR
-- **Web & Arayüz:** FastAPI, Uvicorn, Streamlit, HTML5 Canvas, Tkinter (Always-on-top Floating Widget), Pystray
-- **Sayısal Hesaplama & Matematik:** NumPy, SciPy, Pandas, Matplotlib
+- **Web & Arayüz:** FastAPI, Uvicorn, Streamlit, PWA (HTML5 Canvas, WebRTC, Service Worker), Tkinter (Always-on-top Floating Widget), Pystray
+- **Kalibrasyon & 3D Geometri:** Çift Yönlü Homografi, `cv2.SOLVEPNP_IPPE`, ArUco (`DICT_4X4_50`), EXIF Odak Uzaklığı Çıkarımı
+- **Sayısal Hesaplama & Test:** NumPy, SciPy, Pandas, Matplotlib, Pytest, HTTPX
 
 ---
 
