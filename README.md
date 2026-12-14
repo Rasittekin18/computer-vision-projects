@@ -10,6 +10,7 @@
 ![PWA](https://img.shields.io/badge/PWA-WebRTC%20%2B%20Canvas-blueviolet)
 ![Streamlit](https://img.shields.io/badge/Streamlit-1.62-red?logo=streamlit&logoColor=white)
 ![YOLOv8](https://img.shields.io/badge/YOLOv8-Ultralytics-yellow?logo=yolo&logoColor=white)
+[![CI](https://github.com/Rasittekin18/computer-vision-projects/actions/workflows/ci.yml/badge.svg)](https://github.com/Rasittekin18/computer-vision-projects/actions/workflows/ci.yml)
 ![License](https://img.shields.io/badge/License-MIT-purple)
 ![Maintained](https://img.shields.io/badge/Status-Active-brightgreen)
 

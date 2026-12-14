@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        project: [DocSnap_Desktop, SnapMeasure_3D]
+        project: [DocSnap_Desktop, SnapMeasure_3D, DeskPosture-Guardian]
     defaults:
       run:
         working-directory: ${{ matrix.project }}
@@ -29,5 +29,5 @@ jobs:
           cache-dependency-path: ${{ matrix.project }}/requirements.txt
       - run: |
           python -m pip install --upgrade pip
-          pip install -r requirements.txt
+          pip install --extra-index-url https://download.pytorch.org/whl/cpu -r requirements.txt pytest
       - run: pytest -v

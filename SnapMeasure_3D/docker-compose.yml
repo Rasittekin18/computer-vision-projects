@@ -1,0 +1,7 @@
+services:
+  snapmeasure:
+    build: .
+    container_name: snapmeasure-3d
+    ports:
+      - "8000:8000"
+    restart: unless-stopped

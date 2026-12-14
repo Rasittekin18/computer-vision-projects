@@ -140,6 +140,12 @@ pip install -r requirements.txt
 python -m uvicorn app.main:app --host 0.0.0.0 --port 8000
 ```
 
+### 3. Docker ile Tek Komutta Başlatın
+```bash
+docker compose up --build
+```
+*(Uygulama `http://127.0.0.1:8000` üzerinde ayağa kalkar.)*
+
 ### 3. Bilgisayardan ve Telefondan Kullanım
 - **Bilgisayar:** Tarayıcıda `http://localhost:8000` adresini açın.
 - **Telefon (PWA):** Bilgisayar ve telefon **aynı Wi-Fi** ağındayken bilgisayarın yerel IP'sini öğrenin (`ipconfig` -> örn. `192.168.1.42`) ve telefon tarayıcısından `http://192.168.1.42:8000` adresine girin; menüden **"Ana Ekrana Ekle"** ile uygulama gibi kullanabilirsiniz. *(Not: Tarayıcıların WebRTC canlı kamera akışı güvenlik politikası gereği `localhost` veya HTTPS üzerinde açılır; yerel HTTP IP üzerinden telefonun yerleşik **📷 Kamera** butonunu doğrudan kullanabilirsiniz.)*
