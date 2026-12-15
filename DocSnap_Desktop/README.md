@@ -147,6 +147,11 @@ pip install -r requirements.txt
   python launch_docsnap.py --no-browser --port 8765
   ```
   Ardından tarayıcınızdan `http://127.0.0.1:8765` adresini açın.
+- **Docker ile Tek Komutta Başlatma (Tesseract `eng` + `tur` dahil):**
+  ```bash
+  docker compose up --build
+  ```
+  Ardından `http://127.0.0.1:8765` adresinden stüdyoya erişebilirsiniz.
 
 *(Alternatif paket girişi: `python -m docsnap`)*
 

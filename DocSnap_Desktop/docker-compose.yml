@@ -1,0 +1,7 @@
+services:
+  docsnap:
+    build: .
+    container_name: docsnap-desktop
+    ports:
+      - "8765:8765"
+    restart: unless-stopped
